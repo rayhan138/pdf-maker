@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Maker</title>
+  <link rel="stylesheet" href="./style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Toolbar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="logo-box">
+          <i class="fa-solid fa-file-pdf"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">PDF Maker</span>
+          <span class="brand-subtitle" style="color: var(--accent); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.5px;">Built by Rayhan Hosain Rafiz</span>
+        </div>
+      </div>
+      
+      <div class="toolbar-center">
+        <button class="tool-btn" title="Undo" id="btn-undo"><i class="fa-solid fa-rotate-left"></i></button>
+        <button class="tool-btn" title="Redo" id="btn-redo"><i class="fa-solid fa-rotate-right"></i></button>
+        <div class="divider"></div>
+        <button class="tool-btn" id="zoom-out-btn"><i class="fa-solid fa-minus"></i></button>
+        <span id="zoom-label" class="zoom-value">100%</span>
+        <div class="zoom-slider-container">
+          <input type="range" class="zoom-slider-input" min="20" max="200" value="100">
+        </div>
+        <button class="tool-btn" id="zoom-in-btn"><i class="fa-solid fa-plus"></i></button>
+        <div class="divider"></div>
+        <button class="tool-btn active-blue" title="Hand Tool" id="tool-hand"><i class="fa-solid fa-hand"></i></button>
+        <button class="tool-btn" title="Select" id="tool-select"><i class="fa-solid fa-arrow-pointer"></i></button>
+        <button class="tool-btn" title="Square" id="tool-shape"><i class="fa-regular fa-square"></i></button>
+        <button class="tool-btn" title="Image" id="tool-image"><i class="fa-regular fa-image"></i></button>
+        <button class="tool-btn" title="Batch Import" id="tool-batch"><i class="fa-solid fa-folder-open"></i></button>
+        <button class="tool-btn" title="More" id="tool-more"><i class="fa-solid fa-ellipsis"></i></button>
+      </div>
+
+      <div class="top-actions">
+        <div class="dropdown-wrapper top-size-dropdown">
+          <select id="top-page-size" class="select-dropdown custom-select">
+            <option value="a4">A4</option>
+            <option value="a5">A5</option>
+            <option value="a6">A6</option>
+            <option value="letter">Letter</option>
+            <option value="legal">Legal</option>
+          </select>
+          <i class="fa-solid fa-chevron-down select-icon"></i>
+        </div>
+        <button id="add-page-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Page</button>
+        <label for="image-upload" class="btn btn-outline"><i class="fa-regular fa-image"></i> Add Image</label>
+        <input type="file" id="image-upload" accept="image/*" style="display: none;" />
+        <input type="file" id="batch-upload" multiple accept="image/*" style="display: none;" />
+        <button id="export-pdf-btn" class="btn btn-success"><i class="fa-solid fa-download"></i> Export PDF</button>
+      </div>
+    </header>
+
+    <!-- Global Nav (Leftmost) -->
+    <nav class="global-nav">
+      <button class="nav-btn active-nav" data-tab="pages"><i class="fa-solid fa-file"></i><span>Pages</span></button>
+      <button class="nav-btn" data-tab="images"><i class="fa-regular fa-image"></i><span>Images</span></button>
+      <button class="nav-btn" data-tab="text"><i class="fa-solid fa-t"></i><span>Text</span></button>
+      <button class="nav-btn" data-tab="shapes"><i class="fa-solid fa-shapes"></i><span>Shapes</span></button>
+      <button class="nav-btn" data-tab="draw"><i class="fa-solid fa-pen"></i><span>Draw</span></button>
+      <div class="nav-spacer"></div>
+      <button class="nav-btn" data-tab="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
+    </nav>
+
+    <!-- Left Panel -->
+    <aside class="left-panel">
+      <!-- TAB: PAGES -->
+      <div id="tab-pages" class="left-tab active-tab">
+        <div class="panel-header">
+          <h3>Pages</h3>
+          <button class="icon-btn" title="Add Page" onclick="document.getElementById('add-page-btn').click()"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <div class="pages-list" id="pages-list">
+          <!-- Thumbnails injected here -->
+        </div>
+        <div class="pages-footer">
+          <div class="footer-row">
+            <span>Total Pages</span>
+            <span id="footer-total-pages" class="bold-white">3</span>
+          </div>
+          <div class="footer-row">
+            <span>Page Size</span>
+            <span id="footer-page-size" class="bold-white">A4 (210 x 297 mm)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: IMAGES -->
+      <div id="tab-images" class="left-tab">
+        <div class="panel-header"><h3>Images</h3></div>
+        <div class="tab-body">
+           <button class="btn btn-primary full-width mb-10" onclick="document.getElementById('image-upload').click()"><i class="fa-solid fa-upload"></i> Upload Image</button>
+           <button class="btn btn-secondary full-width mb-10" onclick="document.getElementById('batch-upload').click()"><i class="fa-solid fa-folder-open"></i> Batch Import</button>
+           <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">Select multiple images to automatically create pages for them.</p>
+        </div>
+      </div>
+
+      <!-- TAB: TEXT -->
+      <div id="tab-text" class="left-tab">
+        <div class="panel-header"><h3>Text</h3></div>
+        <div class="tab-body">
+           <button class="btn btn-secondary full-width mb-10" id="add-heading-btn"><i class="fa-solid fa-heading"></i> Add Heading</button>
+           <button class="btn btn-secondary full-width" id="add-body-text-btn"><i class="fa-solid fa-font"></i> Add Body Text</button>
+        </div>
+      </div>
+
+      <!-- TAB: SHAPES -->
+      <div id="tab-shapes" class="left-tab">
+        <div class="panel-header"><h3>Shapes</h3></div>
+        <div class="tab-body">
+           <div class="shape-grid">
+              <button class="shape-btn" data-shape="rect"><i class="fa-regular fa-square"></i></button>
+              <button class="shape-btn" data-shape="circle"><i class="fa-regular fa-circle"></i></button>
+              <button class="shape-btn" data-shape="triangle"><i class="fa-solid fa-play fa-rotate-270"></i></button>
+           </div>
+        </div>
+      </div>
+
+      <!-- TAB: DRAW -->
+      <div id="tab-draw" class="left-tab">
+        <div class="panel-header"><h3>Draw</h3></div>
+        <div class="tab-body">
+           <div class="prop-group">
+             <label>Brush Size</label>
+             <input type="range" id="draw-brush-size" min="1" max="50" value="5" class="slider-full">
+           </div>
+           <div class="prop-group">
+             <label>Color</label>
+             <div class="color-picker-advanced">
+               <div class="color-box"><input type="color" id="draw-brush-color" value="#ef4444"></div>
+               <input type="text" value="#EF4444" class="color-text" readonly>
+             </div>
+           </div>
+        </div>
+      </div>
+      
+      <!-- TAB: SETTINGS -->
+      <div id="tab-settings" class="left-tab">
+        <div class="panel-header"><h3>Settings</h3></div>
+        <div class="tab-body">
+           <div class="prop-group">
+               <label>Default Page Orientation</label>
+               <select class="prop-input" id="setting-default-orientation">
+                   <option value="portrait">Portrait</option>
+                   <option value="landscape">Landscape</option>
+               </select>
+           </div>
+           <div class="prop-group" style="flex-direction: row; align-items: center; justify-content: space-between;">
+               <label for="setting-show-margins" style="margin-bottom: 0;">Show Margins (Grid)</label>
+               <input type="checkbox" id="setting-show-margins" checked style="width: 16px; height: 16px; cursor: pointer;">
+           </div>
+           
+           <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0;">
+           <label style="color: var(--text); font-weight: 600; margin-bottom: 12px; display: block;">Export Settings</label>
+           
+           <div class="prop-group">
+               <label>PDF Export Quality</label>
+               <select class="prop-input" id="setting-export-quality">
+                   <option value="high">High Quality (Slower)</option>
+                   <option value="medium">Medium Quality (Faster)</option>
+               </select>
+           </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Main Content Area (Workspace + Filmstrip) -->
+    <main class="main-content-area">
+    <button id="toggle-left-panel" class="collapse-btn left-collapse"><i class="fa-solid fa-chevron-left"></i></button>
+    
+    <div class="workspace" id="workspace">
+         <div class="workspace-background" id="workspace-bg">
+            <!-- Canvas Pages injected here -->
+         </div>
+    </div>
+    
+    <button id="toggle-bottom-panel" class="collapse-btn bottom-collapse"><i class="fa-solid fa-chevron-down"></i></button>
+
+      <!-- Filmstrip -->
+      <div class="filmstrip-panel">
+        <button class="filmstrip-arrow"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="filmstrip-scroll" id="filmstrip-scroll">
+          <!-- Filmstrip thumbnails injected here -->
+          <div class="filmstrip-add-btn" onclick="document.getElementById('add-page-btn').click()">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add Page</span>
+          </div>
+        </div>
+        <button class="filmstrip-arrow"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </main>
+
+    <!-- Right Properties Panel -->
+    <aside class="right-panel">
+      <div class="panel-header">
+        <h3 id="properties-title">Page Properties</h3>
+      </div>
+      
+      <!-- Context: Page -->
+      <div id="page-properties" class="properties-section active">
+        
+        <div class="prop-group">
+          <label>Page Size</label>
+          <div class="dropdown-wrapper">
+            <select id="prop-page-size" class="select-dropdown full-width custom-select">
+              <option value="a4">A4 (210 x 297 mm)</option>
+              <option value="a5">A5 (148 x 210 mm)</option>
+              <option value="a6">A6 (105 x 148 mm)</option>
+              <option value="letter">Letter (8.5 x 11 in)</option>
+              <option value="legal">Legal (8.5 x 14 in)</option>
+            </select>
+            <i class="fa-solid fa-chevron-down select-icon"></i>
+          </div>
+        </div>
+
+        <div class="prop-group">
+          <label>Orientation</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active-blue-bg" data-orient="portrait"><i class="fa-solid fa-file"></i> Portrait</button>
+            <button class="toggle-btn" data-orient="landscape"><i class="fa-regular fa-file-image"></i> Landscape</button>
+          </div>
+        </div>
+
+        <div class="prop-group">
+          <label>Margins <span class="sub-label">(mm)</span></label>
+          <div class="margins-grid-wrapper">
+            <div class="margins-grid">
+              <div class="margin-input">
+                <span class="lbl">Top</span>
+                <div class="minput"><input type="number" id="margin-top" value="10"> <i class="fa-solid fa-sort"></i></div>
+              </div>
+              <div class="margin-input">
+                <span class="lbl">Bottom</span>
+                <div class="minput"><input type="number" id="margin-bottom" value="10"> <i class="fa-solid fa-sort"></i></div>
+              </div>
+              <div class="margin-input">
+                <span class="lbl">Left</span>
+                <div class="minput"><input type="number" id="margin-left" value="10"> <i class="fa-solid fa-sort"></i></div>
+              </div>
+              <div class="margin-input">
+                <span class="lbl">Right</span>
+                <div class="minput"><input type="number" id="margin-right" value="10"> <i class="fa-solid fa-sort"></i></div>
+              </div>
+            </div>
+            <button class="link-btn"><i class="fa-solid fa-link"></i></button>
+          </div>
+        </div>
+
+        <div class="prop-group">
+          <label>Background</label>
+          <div class="color-picker-advanced">
+            <div class="color-box"><input type="color" id="prop-page-bg" value="#ffffff"></div>
+            <input type="text" value="#FFFFFF" class="color-text" readonly>
+          </div>
+        </div>
+
+        <div class="tips-box">
+          <h4>Tips</h4>
+          <ul>
+            <li><i class="fa-solid fa-check text-blue"></i> Drag & drop images to the page</li>
+            <li><i class="fa-solid fa-check text-blue"></i> Use mouse to move and resize</li>
+            <li><i class="fa-solid fa-check text-blue"></i> Use Up/Down to manage layers</li>
+            <li><i class="fa-solid fa-check text-blue"></i> Zoom in for better precision</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Context: Image -->
+      <div id="image-properties" class="properties-section">
+        <div class="prop-group">
+          <label>Position</label>
+          <div class="input-row">
+            <div class="input-with-label"><span class="lbl">X</span><input type="number" id="prop-img-x"></div>
+            <div class="input-with-label"><span class="lbl">Y</span><input type="number" id="prop-img-y"></div>
+          </div>
+        </div>
+        <div class="prop-group">
+          <label>Size</label>
+          <div class="input-row">
+            <div class="input-with-label"><span class="lbl">W</span><input type="number" id="prop-img-w"></div>
+            <div class="input-with-label"><span class="lbl">H</span><input type="number" id="prop-img-h"></div>
+          </div>
+        </div>
+        
+        <div class="prop-group">
+          <label>Opacity (%)</label>
+          <input type="range" id="prop-img-opacity" min="0" max="100" value="100" class="slider-full">
+        </div>
+        
+        <div class="prop-group" style="margin-top: 1rem;">
+          <button class="btn btn-secondary full-width" id="prop-img-delete" style="color: #ef4444; border-color: #ef4444;"><i class="fa-solid fa-trash"></i> Delete Image</button>
+        </div>
+      </div>
+      
+    </aside>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+      <div class="status-left">
+        <i class="fa-solid fa-check-circle" style="color: #10b981;"></i> Autosaved
+      </div>
+      <div class="status-right">
+        <span class="ready-dot"></span> Ready to export
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Pro Upgrade Modal -->
+  <div id="pro-modal" class="modal-overlay hidden">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <i class="fa-solid fa-lock" style="color: var(--accent); font-size: 2rem; margin-bottom: 1rem;"></i>
+        <h2>Free Limit Reached</h2>
+        <p>You have reached the 3-page limit for the free version. Unlock unlimited pages with a Pro License Key.</p>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label>Enter your Pro License Key</label>
+          <input type="text" id="license-key-input" placeholder="XXXX-XXXX-XXXX-XXXX" />
+        </div>
+        <p id="license-error" class="error-msg hidden">Invalid or used key. Please try again.</p>
+        <p class="contact-hint">To get a key, contact <b>Rayhan Hosain Rafiz</b>.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-close-modal">Cancel</button>
+        <button class="btn btn-primary" id="btn-unlock-app">
+          <i class="fa-solid fa-key"></i> Unlock App
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
